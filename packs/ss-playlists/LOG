@@ -1,5 +1,5 @@
-2026/12/30-09:17:24.213 16b8 Delete type=3 #1
-2026/12/30-09:17:24.215 7498 Level-0 table #5: started
-2026/12/30-09:17:24.217 7498 Level-0 table #5: 3329 bytes OK
-2026/12/30-09:17:24.219 7498 Delete type=0 #3
-2026/12/30-09:17:24.219 7498 Manual compaction at level-0 from '!playlists!au0bB3LpnaiHkx5t' @ 72057594037927935 : 1 .. '!playlists.sounds!pw7zNjJ3u6ZUqJT0.qJTZYAboXx3IkeQH' @ 0 : 0; will stop at (end)
+2026/12/30-13:13:44.887 6254 Delete type=3 #1
+2026/12/30-13:13:44.888 387c Level-0 table #5: started
+2026/12/30-13:13:44.892 387c Level-0 table #5: 3329 bytes OK
+2026/12/30-13:13:44.893 387c Delete type=0 #3
+2026/12/30-13:13:44.893 387c Manual compaction at level-0 from '!playlists!au0bB3LpnaiHkx5t' @ 72057594037927935 : 1 .. '!playlists.sounds!pw7zNjJ3u6ZUqJT0.qJTZYAboXx3IkeQH' @ 0 : 0; will stop at (end)
