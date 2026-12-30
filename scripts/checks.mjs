@@ -1,6 +1,6 @@
 // Check buttons: every "DC 15 Perception" in the module's journals becomes a button that posts a check request
 // to chat. The request has a Roll button for each skill; a roll uses the SWSE system's own check card.
-import { MODID, setting, escape } from "./common.mjs";
+import { MODID, setting, escape, inEveryWindow } from "./common.mjs";
 
 export const SKILLS = ["Acrobatics", "Climb", "Deception", "Endurance", "Gather Information", "Initiative", "Jump",
   "Knowledge (Bureaucracy)", "Knowledge (Galactic Lore)", "Knowledge (Life Sciences)", "Knowledge (Physical Sciences)",
@@ -177,8 +177,8 @@ export async function requestCheckDialog() {
 export function registerChecks() {
   CONFIG.TextEditor.enrichers.push({ id: `${MODID}-dc`, pattern: DC_PATTERN, enricher: enrichDC });
 
-  // Journal buttons. One listener for the whole page, so it works however the journal was drawn.
-  document.addEventListener("click", event => {
+  // Journal buttons. One listener for each window, so it works however the journal was drawn.
+  inEveryWindow(doc => doc.addEventListener("click", event => {
     const el = event.target.closest?.("a.ss-dc-check");
     if (!el) return;
     event.preventDefault(); event.stopPropagation();
@@ -188,7 +188,7 @@ export function registerChecks() {
     if (game.user.isGM && event.altKey && skills.length === 1) return rollForUser(skills[0], dc, hidden, true);
     if (!game.user.isGM && skills.length === 1) return rollForUser(skills[0], dc, hidden);
     requestCheck({ dc, skills });
-  }, true);
+  }, true));
 
   Hooks.on("renderChatMessageHTML", (message, html) => {
     const secret = message.getFlag?.(MODID, "hiddenDC");

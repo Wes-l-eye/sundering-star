@@ -1,5 +1,5 @@
 // Small GM buttons on the module's journal pages: read boxed text aloud to chat, and show a picture to the players.
-import { MODID, setting, escape } from "./common.mjs";
+import { MODID, setting, escape, inEveryWindow } from "./common.mjs";
 
 const EDITING = ".ProseMirror, [contenteditable='true'], prose-mirror[open], .editor-content";
 
@@ -58,10 +58,10 @@ function decorate(root) {
 }
 
 export function registerGMTools() {
-  Hooks.once("ready", () => {
-    decorate(document.body);
+  Hooks.once("ready", () => inEveryWindow(doc => {
+    decorate(doc.body);
     new MutationObserver(records => {
       for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1) decorate(n.matches?.(".ss-readaloud, .ss-art") ? n.parentElement ?? n : n);
-    }).observe(document.body, { childList: true, subtree: true });
-  });
+    }).observe(doc.body, { childList: true, subtree: true });
+  }));
 }
