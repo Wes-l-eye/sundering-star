@@ -26,9 +26,9 @@ https://raw.githubusercontent.com/Wes-l-eye/sundering-star/main/module.json
 Each book is one journal with all of its pages in order, in the folder **The Sundering Star** of the Journal tab. If a
 world still has the many small journals that versions before 1.7.0 made, import the books again; it offers to delete them.
 
-Version 1.8.0 repainted all the battle maps and 1.8.1 repaired walls and doors on 19 of them. Maps you already imported
-show the new pictures by themselves, but keep their old walls until you import the book again. That overwrites changes
-you made to the imported content.
+Version 1.8.0 repainted all the battle maps, 1.8.1 repaired walls and doors on 19 of them, and 1.9.0 made the stairs,
+ladders and lifts work. Maps you already imported show the new pictures by themselves, but keep their old walls and stairs
+until you import the book again. That overwrites changes you made to the imported content.
 
 ## Tools for the GM
 
@@ -40,6 +40,9 @@ you made to the imported content.
   The **Players see the DC** setting hides the DC and tells only the GM whether each roll beat it.
 - **Read to chat** on boxed text posts it as narration, and **Show to players** on every illustration shows it to the
   table.
+- **Stairs, ladders and lifts.** A token that steps on one is asked whether to go, then arrives at the other end, even on
+  another map. A GM has to be logged in for a player to change maps. Routes the book bars are behind locked doors; right-click
+  a door to unlock it. The journal lists them below each map.
 - **A background between scenes.** When no scene is shown, the table shows a painting from the book you're running.
   Choose another, cycle through them, use your own picture or turn it off in the module settings.
 - **Request a Check** macro: pick any skill and DC and post it to chat.
