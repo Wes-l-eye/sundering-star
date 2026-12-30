@@ -26,8 +26,9 @@ https://raw.githubusercontent.com/Wes-l-eye/sundering-star/main/module.json
 Each book is one journal with all of its pages in order, in the folder **The Sundering Star** of the Journal tab. If a
 world still has the many small journals that versions before 1.7.0 made, import the books again; it offers to delete them.
 
-Version 1.8.0 repainted all the battle maps. Maps you already imported show the new pictures after the update. Import a
-book again to get the pictures with room numbers in its journal. The PDFs still show the earlier maps.
+Version 1.8.0 repainted all the battle maps and 1.8.1 repaired walls and doors on 19 of them. Maps you already imported
+show the new pictures by themselves, but keep their old walls until you import the book again. That overwrites changes
+you made to the imported content.
 
 ## Tools for the GM
 
