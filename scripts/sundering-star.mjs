@@ -1,0 +1,179 @@
+// The Sundering Star module: setup helpers for the SWSE system.
+const MODID = "sundering-star-ap";
+const KEEP_TYPES = ["weapon", "armor", "equipment", "beastAttack"];
+const ENSURE_PACKS = { feat: "swse.feats", talent: "swse.talents", forcePower: "swse.force-powers",
+  forceSecret: "swse.force-secrets", forceTechnique: "swse.force-techniques" };
+
+function splitPayload(name) {
+  const m = /^(.*) \((.*)\)$/.exec(name || "");
+  return m ? { base: m[1], payload: m[2] } : { base: name, payload: null };
+}
+
+function hasItem(actor, p) {
+  const { base, payload } = splitPayload(p.name);
+  return actor.items.some(i => {
+    if (i.name === p.name || i.system?.displayName === p.name || i.system?.finalName === p.name) return true;
+    if (payload && i.name === base) return JSON.stringify(i.system ?? {}).includes(payload);
+    return false;
+  });
+}
+
+/** Add any feat, talent or Force power from the stored list that the builder skipped. */
+async function ensureProvided(actor, provided) {
+  const missing = provided.filter(p => ENSURE_PACKS[p.type] && !hasItem(actor, p));
+  const created = [];
+  for (const p of missing) {
+    const pack = game.packs.get(ENSURE_PACKS[p.type]);
+    if (!pack) continue;
+    const index = await pack.getIndex();
+    const { base, payload } = splitPayload(p.name);
+    const entry = index.find(e => e.name === p.name) ?? index.find(e => e.name === base);
+    if (!entry) continue;
+    const doc = await pack.getDocument(entry._id);
+    let data = doc.toObject();
+    delete data._id;
+    if (payload && entry.name === base) {
+      data = JSON.parse(JSON.stringify(data).replaceAll("#payload#", payload));
+      data.system.selectedChoices = [payload];
+      data.system.displayName = p.name;
+      data.system.choices = [];
+    }
+    created.push(data);
+  }
+  if (created.length) await actor.createEmbeddedDocuments("Item", created);
+  return created.length;
+}
+
+/** Rebuild imported Sundering Star NPCs through the SWSE system's own character builder,
+ *  so every class, feat, talent and species feature is linked on the sheet. Keeps actor ids,
+ *  so scene tokens stay attached. */
+async function finalizeNPCs({ force = false } = {}) {
+  if (!game.user.isGM) return ui.notifications.warn("Only the GM can finalize NPCs.");
+  const actors = game.actors.filter(a => a.getFlag(MODID, "npcId") && (force || !a.getFlag(MODID, "built")));
+  if (!actors.length) return ui.notifications.info("Sundering Star: no NPCs need finalizing.");
+  ui.notifications.info(`Sundering Star: finalizing ${actors.length} NPCs. This can take a minute.`);
+  let done = 0; const failed = [];
+  for (const actor of actors) {
+    try {
+      // Each step below would also rebuild every placed token of this NPC. Hold that back until the last update.
+      Object.defineProperty(actor, "_updateDependentTokens", { value: () => {}, configurable: true });
+      const provided = foundry.utils.deepClone(actor.getFlag(MODID, "providedItems") || []);
+      const size = actor.getFlag(MODID, "size") || "Medium";
+      const answers = actor.getFlag(MODID, "generalAnswers") || [size];
+      const keep = actor.items.filter(i => KEEP_TYPES.includes(i.type)).map(i => i.name);
+      const remove = actor.items.filter(i => !KEEP_TYPES.includes(i.type)).map(i => i.id);
+      if (remove.length) await actor.deleteEmbeddedDocuments("Item", remove);
+      const toAdd = provided.filter(p => !(p.type === "item" && keep.includes(p.name)));
+      // armor proficiencies go first, in their own step, so a species that grants Medium finds Light already there
+      const first = toAdd.filter(p => /^Armor Proficiency/.test(p.name));
+      const rest = toAdd.filter(p => !first.includes(p));
+      const opts = { skipPrerequisite: true, generalAnswers: answers, isUpload: true, suppressWarnings: true };
+      actor.suppressDialog = true;
+      if (first.length) {
+        await actor.addItems({ ...opts, items: first });
+        await actor.prepareData();
+      }
+      actor.skipPrepare = true;
+      await actor.addItems({ ...opts, items: rest });
+      actor.suppressDialog = false; actor.skipPrepare = false;
+      await ensureProvided(actor, provided);
+      await actor.update({
+        "system.forcePoints": Number(actor.getFlag(MODID, "forcePoints") || 0),
+        "system.changes": actor.getFlag(MODID, "changes") || [],
+      });
+      await actor.prepareData();
+      delete actor._updateDependentTokens;
+      await actor.setFlag(MODID, "built", true); // refreshes the tokens once, with everything in place
+      done++;
+    } catch (err) {
+      console.error(`${MODID} | could not finalize ${actor.name}`, err);
+      failed.push(actor.name);
+      actor.suppressDialog = false; actor.skipPrepare = false;
+    } finally {
+      delete actor._updateDependentTokens;
+    }
+  }
+  ui.notifications.info(`Sundering Star: finalized ${done} NPCs.` + (failed.length ? ` Failed: ${failed.join(", ")} (see console).` : ""));
+}
+
+function skillBonus(actor, name) {
+  const skills = actor?.system?.skills ?? {};
+  const key = Object.keys(skills).find(k => k.toLowerCase() === name.toLowerCase());
+  const s = key ? skills[key] : null;
+  return Number(s?.value ?? s?.total ?? 0);
+}
+
+/** Roll the Hollowing exposure check (Endurance) for each selected token. */
+async function hollowingCheck(dc = 15) {
+  const tokens = canvas.tokens.controlled;
+  if (!tokens.length) return ui.notifications.warn("Select the tokens to check.");
+  for (const t of tokens) {
+    const bonus = skillBonus(t.actor, "Endurance");
+    const roll = await new Roll(`1d20 + ${bonus}`).evaluate();
+    const ok = roll.total >= dc;
+    await roll.toMessage({ speaker: ChatMessage.getSpeaker({ token: t.document }),
+      flavor: `<b>Hollowing exposure</b> (Endurance DC ${dc}): ${ok ? "resists"
+        : "<span style='color:#a00'>fails. Move this character −1 step on the condition track; the step is persistent until a full day out of exposure.</span>"}` });
+  }
+}
+
+async function askDC() {
+  const { DialogV2 } = foundry.applications.api;
+  return DialogV2.prompt({
+    window: { title: "Hollowing exposure" },
+    content: '<p>DC: <select name="dc"><option>15</option><option>20</option><option>25</option></select></p>',
+    ok: { callback: (event, button) => Number(button.form.elements.dc.value) },
+  });
+}
+
+/** The module's music playlist, once an adventure has been imported. */
+const musicList = () => game.playlists.find(p => p.getFlag(MODID, "music"));
+
+/** Add the module's playlists to the world the first time a book is imported. They are not part of the adventures,
+ *  because every book after the first would then ask to overwrite them, and undo the GM's own changes. */
+async function addPlaylists() {
+  const pack = game.packs.get(`${MODID}.ss-playlists`);
+  const missing = (await pack.getDocuments()).filter(p => !game.playlists.has(p.id)).map(p => game.playlists.fromCompendium(p, { keepId: true }));
+  if (!missing.length) return;
+  await foundry.documents.Playlist.implementation.createDocuments(missing, { keepId: true });
+  game.scenes.forEach(s => s.reset());   // the maps can only find their track now
+}
+
+/** Play one track of the music playlist and stop the others. Without a track, stop them all. */
+async function playOnly(list, id) {
+  await list.update({ playing: !!id, sounds: list.sounds.map(s => ({ _id: s.id, playing: s.id === id, pausedTime: null })) });
+}
+
+// Combat on one of the module's maps starts that map's battle track.
+Hooks.on("combatStart", combat => {
+  if (!game.user.isGM || !game.settings.get(MODID, "battleMusic")) return;
+  const scene = combat.scene ?? game.scenes.active;
+  const track = scene?.active && scene.getFlag(MODID, "battle"), list = musicList();
+  if (track && list?.sounds.has(track)) playOnly(list, track);
+});
+
+// When the combat ends, the map's own track comes back, unless the GM has already changed the music.
+Hooks.on("deleteCombat", combat => {
+  if (!game.users.activeGM?.isSelf || !combat.started || !game.settings.get(MODID, "battleMusic")) return;
+  const scene = combat.scene ?? game.scenes.active, list = musicList(), track = scene?.getFlag(MODID, "battle");
+  if (!scene?.active || !track || !list?.sounds.get(track)?.playing) return;
+  playOnly(list, scene.playlist === list ? scene.playlistSound?.id : null);
+});
+
+Hooks.once("init", () => {
+  game.settings.register(MODID, "battleMusic", { name: "Battle music", scope: "world", config: true, type: Boolean, default: true,
+    hint: "When combat starts on a Sundering Star map, switch to that map's battle music, and back again when the combat ends." });
+  game.modules.get(MODID).api = { finalizeNPCs, hollowingCheck, askDC };
+});
+
+Hooks.on("importAdventure", async (adventure) => {
+  if (!game.user.isGM) return;
+  if (adventure?.flags?.[MODID]?.book === undefined) return;
+  await addPlaylists().catch(err => console.error(`${MODID} | could not add the playlists`, err));
+  const { DialogV2 } = foundry.applications.api;
+  const yes = await DialogV2.confirm({
+    window: { title: "The Sundering Star" },
+    content: "<p>Finalize the imported NPCs now? This links each NPC's classes, feats and talents through the SWSE character builder.</p>",
+  });
+  if (yes) finalizeNPCs();
+});

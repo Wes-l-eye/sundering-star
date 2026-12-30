@@ -1,0 +1,14 @@
+/* The Sundering Star: journal styling */
+.journal-entry-page .ss-readaloud, .ss-readaloud {
+  background: rgba(30, 24, 18, 0.08); border-left: 4px solid #b5651d; padding: 0.4em 0.9em; font-style: italic; margin: 0.6em 0;
+}
+.ss-statblock { border-top: 3px solid #7a1d1d; border-bottom: 3px solid #7a1d1d; background: rgba(122, 29, 29, 0.05); padding: 0.3em 0.7em; margin: 0.8em 0; font-size: 0.95em; }
+.ss-statblock p { margin: 0.1em 0; }
+.ss-statblock .ss-sb-title { margin: 0.2em 0; border-bottom: 1px solid #7a1d1d; display: flex; justify-content: space-between; }
+.ss-statblock .ss-sb-section { margin: 0.4em 0 0.1em; border-bottom: 1px solid rgba(122, 29, 29, 0.4); text-transform: uppercase; font-size: 0.85em; letter-spacing: 0.05em; }
+.ss-map img { max-width: 100%; border: 1px solid #444; }
+.ss-art-brief { border: 1px dashed #888; padding: 0.5em; background: rgba(0,0,0,0.03); }
+.ss-art { margin: 0.4em 0 0.8em; text-align: center; clear: both; }
+.ss-art img { max-width: 100%; border: 1px solid #444; border-radius: 4px; }
+.ss-art-tall img { max-height: 620px; width: auto; }
+.ss-art figcaption { font-size: 0.85em; font-style: italic; opacity: 0.75; }
