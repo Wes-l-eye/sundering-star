@@ -1,5 +1,9 @@
 // The Sundering Star module: setup helpers for the SWSE system.
-const MODID = "sundering-star-ap";
+import { MODID } from "./common.mjs";
+import { registerChecks, requestCheck, requestCheckDialog, rollCheckFor } from "./checks.mjs";
+import { registerBackdrop, refreshBackdrop, BACKDROP_CHOICES } from "./backdrop.mjs";
+import { registerGMTools, readAloud, showToPlayers } from "./gm-tools.mjs";
+import { registerSetupGuide, openSetupGuide, hooksState } from "./setup-guide.mjs";
 const KEEP_TYPES = ["weapon", "armor", "equipment", "beastAttack"];
 const ENSURE_PACKS = { feat: "swse.feats", talent: "swse.talents", forcePower: "swse.force-powers",
   forceSecret: "swse.force-secrets", forceTechnique: "swse.force-techniques" };
@@ -163,13 +167,35 @@ Hooks.on("deleteCombat", combat => {
 Hooks.once("init", () => {
   game.settings.register(MODID, "battleMusic", { name: "Battle music", scope: "world", config: true, type: Boolean, default: true,
     hint: "When combat starts on a Sundering Star map, switch to that map's battle music, and back again when the combat ends." });
-  game.modules.get(MODID).api = { finalizeNPCs, hollowingCheck, askDC };
+  game.settings.register(MODID, "backdrop", { name: "Background when no scene is shown", scope: "world", config: true, type: String,
+    choices: BACKDROP_CHOICES, default: "auto", onChange: () => refreshBackdrop(),
+    hint: "A painting from the campaign fills the table whenever no scene is on the canvas. The current book's picture follows the latest book you imported." });
+  game.settings.register(MODID, "backdropImage", { name: "Your own background picture", scope: "world", config: true, type: String,
+    filePicker: "image", default: "", onChange: () => refreshBackdrop(), hint: "Used when the background is set to My own picture." });
+  game.settings.register(MODID, "dcButtons", { name: "Check buttons on DCs", scope: "world", config: true, type: Boolean, default: true,
+    requiresReload: true, hint: "Every DC in the module's journals becomes a button that posts the check to chat, with a Roll button for the players." });
+  game.settings.register(MODID, "dcEverywhere", { name: "Check buttons in every journal", scope: "world", config: true, type: Boolean, default: false,
+    requiresReload: true, hint: "Also turn DCs into buttons in journals and items that don't come from this module." });
+  game.settings.register(MODID, "showDCs", { name: "Players see the DC", scope: "world", config: true, type: Boolean, default: true,
+    hint: "Show the DC on check requests and roll results. When off, only the GM is told whether each roll beat it." });
+  game.settings.register(MODID, "gmTools", { name: "Journal buttons for the GM", scope: "client", config: true, type: Boolean, default: true,
+    hint: "Read to chat on boxed text and Show to players on pictures in the module's journals." });
+
+  registerSetupGuide();
+  registerChecks();
+  registerBackdrop();
+  registerGMTools();
+  game.modules.get(MODID).api = { finalizeNPCs, hollowingCheck, askDC, addPlaylists, openSetupGuide, requestCheck, requestCheckDialog,
+    rollCheckFor, readAloud, showToPlayers, refreshBackdrop };
 });
 
 Hooks.on("importAdventure", async (adventure) => {
   if (!game.user.isGM) return;
   if (adventure?.flags?.[MODID]?.book === undefined) return;
   await addPlaylists().catch(err => console.error(`${MODID} | could not add the playlists`, err));
+  refreshBackdrop();
+  // From the setup guide the GM has already said yes to building the NPCs.
+  if (hooksState.guidedImport) return finalizeNPCs();
   const { DialogV2 } = foundry.applications.api;
   const yes = await DialogV2.confirm({
     window: { title: "The Sundering Star" },

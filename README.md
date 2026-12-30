@@ -18,8 +18,24 @@ https://raw.githubusercontent.com/Wes-l-eye/sundering-star/main/module.json
 ## Start
 
 1. Turn the module on in a world that uses the Star Wars Saga Edition system.
-2. Open the **Sundering Star: Adventures** compendium and import the campaign guide and Book 1.
-3. Run the **Sundering Star: Finalize NPCs** macro once. Do this again after importing each later book.
+2. Follow the setup guide that opens. It imports the Player's Guide, the GM's Campaign Guide and Book 1, and finalizes
+   their NPCs.
+3. When you import a later book from the **Sundering Star: Adventures** compendium, say yes when it offers to finalize
+   the NPCs (or run the **Sundering Star: Finalize NPCs** macro).
+
+## Tools for the GM
+
+- **Setup guide.** When you first turn the module on in a world, a short guide opens for the GM. It imports the
+  guides and Book 1, adds the music, finalizes the NPCs and sets up the table. Open it again from the module settings,
+  the button at the top of the Journal tab, or the **Sundering Star: Setup Guide** macro.
+- **Check buttons.** Every DC in the journals is a button. Press it to post the check to chat; players press Roll on
+  the card and the SWSE check card shows the result against the DC. Alt-click rolls it at once for the selected tokens.
+  The **Players see the DC** setting hides the DC and tells only the GM whether each roll beat it.
+- **Read to chat** on boxed text posts it as narration, and **Show to players** on every illustration shows it to the
+  table.
+- **A background between scenes.** When no scene is shown, the table shows a painting from the book you're running.
+  Choose another, cycle through them, use your own picture or turn it off in the module settings.
+- **Request a Check** macro: pick any skill and DC and post it to chat.
 
 ## Books (PDF)
 
