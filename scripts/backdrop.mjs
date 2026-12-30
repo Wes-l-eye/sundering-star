@@ -4,7 +4,7 @@ import { MODID, setting, currentBook } from "./common.mjs";
 const ART = { 1: "b1-02", 2: "b2-02", 3: "b3-02", 4: "b4-02", 5: "b5-07", 6: "b6-02" };
 const path = key => foundry.utils.getRoute(`modules/${MODID}/assets/art/${key}.webp`);
 export const BACKDROP_CHOICES = { auto: "The current book's picture", cycle: "Change picture every minute",
-  ...Object.fromEntries(Object.entries(ART).map(([b]) => [`book${b}`, `Book ${b}'s picture`])), custom: "My own picture (below)", off: "None" };
+  ...Object.fromEntries(Object.entries(ART).map(([b]) => [`book${b}`, `Book ${b}'s picture`])), custom: "My own picture", off: "None" };
 
 let layers, front = 0, timer, shown = null, cycleIndex = 0;
 

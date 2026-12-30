@@ -86,7 +86,7 @@ export class SetupGuide extends ApplicationV2 {
         <button type="button" data-action="playlists" ${lists && lists >= allLists ? "disabled" : ""}>Add the playlists</button></p>
       <p><b>NPCs.</b> Each book's characters are finalized through the SWSE character builder, so their classes, feats and talents are linked on the sheet. Do this after every import.</p>
       <p>${waiting ? `${waiting} imported NPCs still need finalizing.` : '<i class="fa-solid fa-circle-check"></i> Every imported NPC is finalized.'}
-        <button type="button" data-action="finalize" ${waiting ? "" : "disabled"}>Finalize NPCs now</button></p>`;
+        <button type="button" data-action="finalize" ${waiting && !this.busy ? "" : "disabled"}>${this.busy ? "Finalizing…" : "Finalize NPCs now"}</button></p>`;
   }
 
   _step3() {
@@ -97,6 +97,7 @@ export class SetupGuide extends ApplicationV2 {
     return `<h2>Your table</h2>
       <form class="ss-settings">
         <div class="form-group"><label>Background when no scene is shown</label>${sel("backdrop", BACKDROP_CHOICES)}</div>
+        <div class="form-group"><label>Your own background picture</label><input type="text" name="backdropImage" value="${escape(setting("backdropImage") ?? "")}" placeholder="path or URL of an image"></div>
         <div class="form-group"><label>Battle music on the module's maps</label>${box("battleMusic")}</div>
         <div class="form-group"><label>Check buttons on every DC in the journals</label>${box("dcButtons")}</div>
         <div class="form-group"><label>Players see the DC on check requests</label>${box("showDCs")}</div>
@@ -110,7 +111,7 @@ export class SetupGuide extends ApplicationV2 {
     const guide = game.journal.find(j => Number(j.getFlag(MODID, "book")) === 0);
     return `<h2>Running the campaign</h2>
       <ul class="ss-tips">
-        <li><b>Checks.</b> Every DC in the journals is a button. Press it to post the check to chat; players press Roll on the card and the result shows against the DC. Alt-click rolls it at once for the tokens you have selected.</li>
+        <li><b>Checks.</b> Every DC in the journals is a button. Press it to post the check to chat; players press Roll on the card and the result shows against the DC. Alt-click rolls it straight away, with no roll window, for the tokens you have selected.</li>
         <li><b>Read-aloud text.</b> Boxed text has a <i>Read to chat</i> button that posts it as narration.</li>
         <li><b>Pictures.</b> Every illustration has a <i>Show to players</i> button.</li>
         <li><b>Macros.</b> The <i>Sundering Star: Macros</i> compendium has Request a Check, Hollowing Check, Faction Standing, Finalize NPCs and this guide.</li>
@@ -159,8 +160,9 @@ export class SetupGuide extends ApplicationV2 {
   }
 
   static async #onFinalize() {
-    await game.modules.get(MODID).api.finalizeNPCs();
-    this.render();
+    this.busy = true; this.render();
+    try { await game.modules.get(MODID).api.finalizeNPCs(); }
+    finally { this.busy = false; this.render(); }
   }
 
   static async #onShare() {
@@ -201,12 +203,13 @@ export function registerSetupGuide() {
   Hooks.on("renderJournalDirectory", (app, html) => {
     if (!game.user.isGM) return;
     const root = html instanceof HTMLElement ? html : html?.[0];
-    const header = root?.querySelector(".directory-header .header-actions, .directory-header");
+    const header = root?.querySelector(".directory-header");
     if (!header || header.querySelector(".ss-open-guide")) return;
     const b = document.createElement("button");
     b.type = "button"; b.className = "ss-open-guide";
     b.innerHTML = '<i class="fa-solid fa-jedi"></i> Sundering Star setup';
     b.addEventListener("click", event => { event.preventDefault(); openSetupGuide(); });
-    header.append(b);
+    const actions = header.querySelector(".header-actions");
+    if (actions) actions.after(b); else header.prepend(b);
   });
 }

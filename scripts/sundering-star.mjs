@@ -192,10 +192,11 @@ Hooks.once("init", () => {
 Hooks.on("importAdventure", async (adventure) => {
   if (!game.user.isGM) return;
   if (adventure?.flags?.[MODID]?.book === undefined) return;
+  const guided = hooksState.guidedImport;   // read now: the guide clears it as soon as the import itself is done
   await addPlaylists().catch(err => console.error(`${MODID} | could not add the playlists`, err));
   refreshBackdrop();
   // From the setup guide the GM has already said yes to building the NPCs.
-  if (hooksState.guidedImport) return finalizeNPCs();
+  if (guided) return finalizeNPCs();
   const { DialogV2 } = foundry.applications.api;
   const yes = await DialogV2.confirm({
     window: { title: "The Sundering Star" },

@@ -101,29 +101,27 @@ function variableFor(actor, name) {
   return null;
 }
 
-/** Roll one actor's check and say whether it beat the DC. */
-export async function rollCheckFor(actor, name, dc, { hidden = false } = {}) {
+/** Roll one actor's check against the DC. With the DC hidden, the roll card carries the DC in a flag and only the GM's
+ *  screen shows the verdict (a whisper would also show to the player who sent it). */
+export async function rollCheckFor(actor, name, dc, { hidden = false, skipDialog = false } = {}) {
   const variable = variableFor(actor, name);
   const formula = variable ? actor.resolvedVariables.get(variable) : null;
   if (!formula) {
     ui.notifications.warn(`${actor.name} has no ${name} to roll.`);
     return null;
   }
+  const secret = hidden && Number.isFinite(dc) ? { [MODID]: { hiddenDC: dc } } : null;
   const rollCheck = await swseRollCheck();
-  let roll;
+  let roll, message;
   if (rollCheck) {
     const result = await rollCheck({ actor, title: name, formula: `${formula}`, modifiers: actor.resolvedModifiers?.get(variable) ?? [],
-      notes: actor.resolvedNotes?.get(variable) ?? [], dc: hidden ? undefined : dc });
-    roll = result?.roll;
+      notes: actor.resolvedNotes?.get(variable) ?? [], dc: hidden ? undefined : dc, skipDialog });
+    roll = result?.roll; message = result?.message;
+    if (secret && message?.update) await message.update({ flags: secret });
   } else {
     roll = await new Roll(`${formula}`).evaluate();
     const verdict = !hidden && Number.isFinite(dc) ? ` (DC ${dc}: ${roll.total >= dc ? "success" : "failure"})` : "";
-    await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${name} check${verdict}` });
-  }
-  if (roll && hidden && Number.isFinite(dc)) {
-    const ok = roll.total >= dc;
-    await ChatMessage.create({ whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id), speaker: { alias: "The Sundering Star" },
-      content: `<p><b>${escape(actor.name)}</b>: ${escape(name)} ${roll.total} against DC ${dc}, <b class="${ok ? "ss-pass" : "ss-fail"}">${ok ? "success" : "failure"}</b>.</p>` });
+    message = await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${name} check${verdict}`, flags: secret ?? {} });
   }
   return roll;
 }
@@ -136,10 +134,10 @@ function rollers() {
   return [];
 }
 
-async function rollForUser(name, dc, hidden) {
+async function rollForUser(name, dc, hidden, skipDialog = false) {
   const actors = rollers();
   if (!actors.length) return ui.notifications.warn(game.user.isGM ? "Select the tokens that should roll." : "Select your token, or pick a character in your player settings.");
-  for (const actor of actors) await rollCheckFor(actor, name, dc, { hidden });
+  for (const actor of actors) await rollCheckFor(actor, name, dc, { hidden, skipDialog });
 }
 
 // ---------- the check request card ----------
@@ -186,11 +184,20 @@ export function registerChecks() {
     event.preventDefault(); event.stopPropagation();
     const dc = Number(el.dataset.dc), skills = skillsFor(el);
     // Players roll their own character straight away; the GM posts a request, or rolls for the selected tokens with Alt.
-    if ((event.altKey || !game.user.isGM) && skills.length === 1) return rollForUser(skills[0], dc, false);
+    const hidden = setting("showDCs") === false;
+    if (game.user.isGM && event.altKey && skills.length === 1) return rollForUser(skills[0], dc, hidden, true);
+    if (!game.user.isGM && skills.length === 1) return rollForUser(skills[0], dc, hidden);
     requestCheck({ dc, skills });
   }, true);
 
   Hooks.on("renderChatMessageHTML", (message, html) => {
+    const secret = message.getFlag?.(MODID, "hiddenDC");
+    if (Number.isFinite(secret) && game.user.isGM && message.rolls?.length) {
+      const total = message.rolls[0].total, ok = total >= secret;
+      const content = html.querySelector(".message-content") ?? html;
+      content.insertAdjacentHTML("beforeend", `<p class="ss-gm-verdict"><i class="fa-solid fa-eye-slash"></i> GM only: ${total} against DC ${secret}, `
+        + `<b class="${ok ? "ss-pass" : "ss-fail"}">${ok ? "success" : "failure"}</b></p>`);
+    }
     const req = message.getFlag?.(MODID, "request");
     if (!req) return;
     if (req.hidden && game.user.isGM && Number.isFinite(req.dc)) {
@@ -199,7 +206,7 @@ export function registerChecks() {
     html.querySelectorAll("[data-ss-roll]").forEach(btn => btn.addEventListener("click", event => {
       event.preventDefault();
       const name = btn.dataset.ssRoll || html.querySelector("select[name=ss-skill]")?.value;
-      if (name) rollForUser(name, Number.isFinite(req.dc) ? req.dc : undefined, req.hidden && !game.user.isGM ? true : req.hidden);
+      if (name) rollForUser(name, Number.isFinite(req.dc) ? req.dc : undefined, !!req.hidden);
     }));
   });
 }

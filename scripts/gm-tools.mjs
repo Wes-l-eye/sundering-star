@@ -32,8 +32,8 @@ export async function showToPlayers(src, title = "") {
   const ImagePopout = foundry.applications?.apps?.ImagePopout ?? globalThis.ImagePopout;
   try {
     const popout = new ImagePopout({ src, window: { title }, title, shareable: true });
-    if (typeof popout.shareImage === "function") await popout.shareImage();
-    else game.socket.emit("shareImage", { image: src, title });
+    if (typeof popout.shareImage === "function") return await popout.shareImage();   // Foundry says so itself
+    game.socket.emit("shareImage", { image: src, title });
   } catch (err) {
     console.warn(`${MODID} | falling back to the socket to share an image`, err);
     game.socket.emit("shareImage", { image: src, title });

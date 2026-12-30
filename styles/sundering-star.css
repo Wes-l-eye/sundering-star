@@ -23,7 +23,10 @@ a.ss-dc-check i { margin-right: 0.25em; font-size: 0.85em; }
 .ss-check-request .ss-check-dc { margin-left: auto; padding: 0 0.4em; border-radius: 3px; background: #7a1d1d; color: #fff; }
 .ss-check-request .ss-check-dc.ss-gm-only { background: #555; }
 .ss-check-buttons { display: flex; flex-wrap: wrap; gap: 0.3em; }
-.ss-check-buttons button { flex: 1 1 45%; line-height: 1.6; }
+.ss-check-request .ss-check-buttons button { flex: 1 1 45%; line-height: 1.8; color: #f3ebe0; background: #7a1d1d; border: 1px solid #3a1f1f; border-radius: 3px; font-weight: bold; text-shadow: none; }
+.ss-check-request .ss-check-buttons button:hover { color: #fff; background: #9a2a2a; box-shadow: 0 0 4px #b5651d; }
+.ss-check-request .ss-check-buttons select { color: inherit; }
+.ss-gm-verdict { margin: 0.3em 0 0; padding: 0.15em 0.4em; border-left: 3px solid #555; font-size: 0.9em; }
 .ss-check-buttons select { flex: 1 1 100%; }
 .ss-check-hint { font-size: 0.85em; opacity: 0.7; margin: 0.3em 0 0; }
 .ss-pass { color: #2a7a2a; } .ss-fail { color: #a00; }
@@ -68,4 +71,4 @@ body.ss-backdrop-on #board { visibility: hidden; }
 .ss-setup-guide .ss-guide-footer { display: flex; justify-content: space-between; gap: 0.5em; }
 .ss-setup-guide .ss-guide-footer button { flex: 0 0 auto; width: auto; padding: 0 1em; }
 .ss-setup-guide .ss-primary { font-weight: bold; }
-button.ss-open-guide { flex: 0 0 100%; margin-top: 0.2em; }
+.directory-header button.ss-open-guide { display: block; flex: none; width: 100%; height: auto; min-height: 28px; line-height: 1.8; margin: 0.25em 0; position: relative; z-index: 1; white-space: nowrap; }
