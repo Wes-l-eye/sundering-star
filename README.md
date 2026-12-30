@@ -23,6 +23,9 @@ https://raw.githubusercontent.com/Wes-l-eye/sundering-star/main/module.json
 3. When you import a later book from the **Sundering Star: Adventures** compendium, say yes when it offers to finalize
    the NPCs (or run the **Sundering Star: Finalize NPCs** macro).
 
+Each book is one journal with all of its pages in order, in the folder **The Sundering Star** of the Journal tab. If a
+world still has the many small journals that versions before 1.7.0 made, import the books again; it offers to delete them.
+
 ## Tools for the GM
 
 - **Setup guide.** When you first turn the module on in a world, a short guide opens for the GM. It imports the

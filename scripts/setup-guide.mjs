@@ -108,7 +108,8 @@ export class SetupGuide extends ApplicationV2 {
   }
 
   _step4() {
-    const guide = game.journal.find(j => Number(j.getFlag(MODID, "book")) === 0);
+    const guides = game.journal.filter(j => Number(j.getFlag(MODID, "book")) === 0);
+    const guide = guides.find(j => j.getFlag(MODID, "whole")) ?? guides[0];
     return `<h2>Running the campaign</h2>
       <ul class="ss-tips">
         <li><b>Checks.</b> Every DC in the journals is a button. Press it to post the check to chat; players press Roll on the card and the result shows against the DC. Alt-click rolls it straight away, with no roll window, for the tokens you have selected.</li>

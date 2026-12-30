@@ -1,5 +1,5 @@
 // The Sundering Star module: setup helpers for the SWSE system.
-import { MODID } from "./common.mjs";
+import { MODID, BOOKS, escape } from "./common.mjs";
 import { registerChecks, requestCheck, requestCheckDialog, rollCheckFor } from "./checks.mjs";
 import { registerBackdrop, refreshBackdrop, BACKDROP_CHOICES } from "./backdrop.mjs";
 import { registerGMTools, readAloud, showToPlayers } from "./gm-tools.mjs";
@@ -149,6 +149,31 @@ async function addPlaylists() {
   game.scenes.forEach(s => s.reset());   // the maps can only find their track now
 }
 
+/** Put a freshly imported book's journal in the one folder all the books share. The folder is not part of the adventures,
+ *  because every book after the first would then ask to overwrite it. Then offer to clear away the many small journals
+ *  that versions before 1.7.0 made of the same book. */
+async function arrangeJournals(book) {
+  const ours = game.journal.filter(j => Number(j.getFlag(MODID, "book")) === book);
+  const isNew = j => j.getFlag(MODID, "whole") || j.getFlag(MODID, "tracker");
+  let folder = game.folders.find(f => f.type === "JournalEntry" && f.getFlag(MODID, "books"));
+  folder ??= await Folder.implementation.create({ name: "The Sundering Star", type: "JournalEntry", color: "#3a1f1f", sorting: "m", flags: { [MODID]: { books: true } } });
+  const loose = ours.filter(j => isNew(j) && !j.folder);
+  await JournalEntry.implementation.updateDocuments(loose.map(j => ({ _id: j.id, folder: folder.id })));
+
+  const old = ours.filter(j => !isNew(j) && /^\d\.\d\d /.test(j.name));
+  if (!old.length || !ours.some(j => j.getFlag(MODID, "whole"))) return;
+  const yes = await foundry.applications.api.DialogV2.confirm({
+    window: { title: "The Sundering Star" },
+    content: `<p>${escape(BOOKS[book])} is now one journal with all of its pages. Delete the ${old.length} separate journals an older version made of it?</p>`
+      + "<p>Choose No if you wrote notes in them.</p>",
+    rejectClose: false,
+  });
+  if (!yes) return;
+  const folders = new Set(old.map(j => j.folder).filter(f => f && f !== folder));
+  await JournalEntry.implementation.deleteDocuments(old.map(j => j.id));
+  for (const f of folders) if (!f.contents.length && !f.children.length) await f.delete();
+}
+
 /** Play one track of the music playlist and stop the others. Without a track, stop them all. */
 async function playOnly(list, id) {
   await list.update({ playing: !!id, sounds: list.sounds.map(s => ({ _id: s.id, playing: s.id === id, pausedTime: null })) });
@@ -199,12 +224,13 @@ Hooks.on("importAdventure", (adventure) => {
   if (!game.user.isGM) return;
   if (adventure?.flags?.[MODID]?.book === undefined) return;
   // Read this now: the guide clears it as soon as the import itself is done. It waits for the work that follows.
-  const guided = hooksState.guidedImport, work = afterImport(guided);
+  const guided = hooksState.guidedImport, work = afterImport(guided, Number(adventure.flags[MODID].book));
   if (guided) hooksState.afterImport = work;
 });
 
-async function afterImport(guided) {
+async function afterImport(guided, book) {
   await addPlaylists().catch(err => console.error(`${MODID} | could not add the playlists`, err));
+  await arrangeJournals(book).catch(err => console.error(`${MODID} | could not arrange the journals`, err));
   refreshBackdrop();
   // From the setup guide the GM has already said yes to building the NPCs.
   if (guided) return finalizeNPCs();

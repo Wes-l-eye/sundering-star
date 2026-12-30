@@ -1,3 +1,5 @@
-2026/12/30-08:47:25.219 63bc Recovering log #4
-2026/12/30-08:47:25.223 63bc Delete type=0 #4
-2026/12/30-08:47:25.223 63bc Delete type=3 #2
+2026/12/30-09:17:24.043 16b8 Delete type=3 #1
+2026/12/30-09:17:24.054 7498 Level-0 table #5: started
+2026/12/30-09:17:24.064 7498 Level-0 table #5: 802485 bytes OK
+2026/12/30-09:17:24.066 7498 Delete type=0 #3
+2026/12/30-09:17:24.066 7498 Manual compaction at level-0 from '!adventures!GayvtNtsVd4Mee5M' @ 72057594037927935 : 1 .. '!adventures!wa2DNc0iN2RIvtXa' @ 0 : 0; will stop at (end)

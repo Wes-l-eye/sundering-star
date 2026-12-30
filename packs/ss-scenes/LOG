@@ -1,5 +1,5 @@
-2026/12/29-15:28:41.182 519c Delete type=3 #1
-2026/12/29-15:28:41.195 7b68 Level-0 table #5: started
-2026/12/29-15:28:41.203 7b68 Level-0 table #5: 261556 bytes OK
-2026/12/29-15:28:41.204 7b68 Delete type=0 #3
-2026/12/29-15:28:41.205 7b68 Manual compaction at level-0 from '!scenes!42Kr1uYL2i67yaxr' @ 72057594037927935 : 1 .. '!scenes.walls!zZrS3Rh49anvIGoW.zSdUTZkgb2LodLKS' @ 0 : 0; will stop at (end)
+2026/12/30-09:17:24.290 16b8 Delete type=3 #1
+2026/12/30-09:17:24.298 7498 Level-0 table #5: started
+2026/12/30-09:17:24.303 7498 Level-0 table #5: 261477 bytes OK
+2026/12/30-09:17:24.304 7498 Delete type=0 #3
+2026/12/30-09:17:24.305 7498 Manual compaction at level-0 from '!scenes!42Kr1uYL2i67yaxr' @ 72057594037927935 : 1 .. '!scenes.walls!zZrS3Rh49anvIGoW.zSdUTZkgb2LodLKS' @ 0 : 0; will stop at (end)
