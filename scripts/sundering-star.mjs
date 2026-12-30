@@ -48,10 +48,16 @@ async function ensureProvided(actor, provided) {
   return created.length;
 }
 
+let finalizing = Promise.resolve();
+/** Finalize the NPCs, one run at a time: a second request waits its turn, then builds whatever is still left. */
+function finalizeNPCs(options) {
+  return finalizing = finalizing.catch(() => {}).then(() => buildNPCs(options));
+}
+
 /** Rebuild imported Sundering Star NPCs through the SWSE system's own character builder,
  *  so every class, feat, talent and species feature is linked on the sheet. Keeps actor ids,
  *  so scene tokens stay attached. */
-async function finalizeNPCs({ force = false } = {}) {
+async function buildNPCs({ force = false } = {}) {
   if (!game.user.isGM) return ui.notifications.warn("Only the GM can finalize NPCs.");
   const actors = game.actors.filter(a => a.getFlag(MODID, "npcId") && (force || !a.getFlag(MODID, "built")));
   if (!actors.length) return ui.notifications.info("Sundering Star: no NPCs need finalizing.");
@@ -117,7 +123,7 @@ async function hollowingCheck(dc = 15) {
     const ok = roll.total >= dc;
     await roll.toMessage({ speaker: ChatMessage.getSpeaker({ token: t.document }),
       flavor: `<b>Hollowing exposure</b> (Endurance DC ${dc}): ${ok ? "resists"
-        : "<span style='color:#a00'>fails. Move this character −1 step on the condition track; the step is persistent until a full day out of exposure.</span>"}` });
+        : "<span class='ss-fail'>fails. Move this character −1 step on the condition track; the step is persistent until a full day out of exposure.</span>"}` });
   }
 }
 
@@ -189,10 +195,15 @@ Hooks.once("init", () => {
     rollCheckFor, readAloud, showToPlayers, refreshBackdrop };
 });
 
-Hooks.on("importAdventure", async (adventure) => {
+Hooks.on("importAdventure", (adventure) => {
   if (!game.user.isGM) return;
   if (adventure?.flags?.[MODID]?.book === undefined) return;
-  const guided = hooksState.guidedImport;   // read now: the guide clears it as soon as the import itself is done
+  // Read this now: the guide clears it as soon as the import itself is done. It waits for the work that follows.
+  const guided = hooksState.guidedImport, work = afterImport(guided);
+  if (guided) hooksState.afterImport = work;
+});
+
+async function afterImport(guided) {
   await addPlaylists().catch(err => console.error(`${MODID} | could not add the playlists`, err));
   refreshBackdrop();
   // From the setup guide the GM has already said yes to building the NPCs.
@@ -202,5 +213,5 @@ Hooks.on("importAdventure", async (adventure) => {
     window: { title: "The Sundering Star" },
     content: "<p>Finalize the imported NPCs now? This links each NPC's classes, feats and talents through the SWSE character builder.</p>",
   });
-  if (yes) finalizeNPCs();
-});
+  if (yes) return finalizeNPCs();
+}

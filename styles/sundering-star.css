@@ -20,16 +20,17 @@ a.ss-dc-check i { margin-right: 0.25em; font-size: 0.85em; }
 
 /* Check request card in chat */
 .ss-check-request header { display: flex; align-items: center; gap: 0.4em; font-weight: bold; font-size: 1.05em; border-bottom: 1px solid rgba(122, 29, 29, 0.5); padding-bottom: 0.2em; margin-bottom: 0.3em; }
-.ss-check-request .ss-check-dc { margin-left: auto; padding: 0 0.4em; border-radius: 3px; background: #7a1d1d; color: #fff; }
+.ss-check-request .ss-check-dc { margin-left: auto; flex: 0 0 auto; white-space: nowrap; padding: 0 0.4em; border-radius: 3px; background: #7a1d1d; color: #fff; }
 .ss-check-request .ss-check-dc.ss-gm-only { background: #555; }
 .ss-check-buttons { display: flex; flex-wrap: wrap; gap: 0.3em; }
 .ss-check-request .ss-check-buttons button { flex: 1 1 45%; line-height: 1.8; color: #f3ebe0; background: #7a1d1d; border: 1px solid #3a1f1f; border-radius: 3px; font-weight: bold; text-shadow: none; }
 .ss-check-request .ss-check-buttons button:hover { color: #fff; background: #9a2a2a; box-shadow: 0 0 4px #b5651d; }
-.ss-check-request .ss-check-buttons select { color: inherit; }
+.ss-check-request .ss-check-buttons select { color: inherit; border-color: currentColor; }
+.ss-check-buttons select option { color: #111; background: #fff; }
 .ss-gm-verdict { margin: 0.3em 0 0; padding: 0.15em 0.4em; border-left: 3px solid #555; font-size: 0.9em; }
 .ss-check-buttons select { flex: 1 1 100%; }
 .ss-check-hint { font-size: 0.85em; opacity: 0.7; margin: 0.3em 0 0; }
-.ss-pass { color: #2a7a2a; } .ss-fail { color: #a00; }
+.ss-pass { color: #6fcf7a; } .ss-fail { color: #ff8a80; }
 
 /* Narration posted from read-aloud text */
 .ss-narration { background: rgba(30, 24, 18, 0.08); border-left: 4px solid #b5651d; padding: 0.3em 0.7em; font-style: italic; }
@@ -67,7 +68,8 @@ body.ss-backdrop-on #board { visibility: hidden; }
 .ss-setup-guide .ss-tips li { margin-bottom: 0.4em; }
 .ss-setup-guide .ss-settings .form-group { display: flex; align-items: center; justify-content: space-between; gap: 1em; margin: 0.3em 0; }
 .ss-setup-guide .ss-settings label { flex: 1; }
-.ss-setup-guide .ss-settings select { flex: 0 0 auto; width: 15em; }
+.ss-setup-guide .ss-settings select, .ss-setup-guide .ss-settings file-picker { flex: 0 0 auto; width: 15em; }
+.ss-setup-guide .ss-settings .form-group[hidden] { display: none; }
 .ss-setup-guide .ss-guide-footer { display: flex; justify-content: space-between; gap: 0.5em; }
 .ss-setup-guide .ss-guide-footer button { flex: 0 0 auto; width: auto; padding: 0 1em; }
 .ss-setup-guide .ss-primary { font-weight: bold; }

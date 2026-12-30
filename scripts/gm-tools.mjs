@@ -31,7 +31,7 @@ export async function readAloud(el) {
 export async function showToPlayers(src, title = "") {
   const ImagePopout = foundry.applications?.apps?.ImagePopout ?? globalThis.ImagePopout;
   try {
-    const popout = new ImagePopout({ src, window: { title }, title, shareable: true });
+    const popout = new ImagePopout({ src, window: { title } });
     if (typeof popout.shareImage === "function") return await popout.shareImage();   // Foundry says so itself
     game.socket.emit("shareImage", { image: src, title });
   } catch (err) {

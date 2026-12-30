@@ -5,7 +5,7 @@ import { BACKDROP_CHOICES, refreshBackdrop } from "./backdrop.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const STEPS = ["Welcome", "Import", "Music and NPCs", "Table", "Running it"];
-export const hooksState = { guidedImport: false };
+export const hooksState = { guidedImport: false, afterImport: null };
 
 const bookImported = b => game.journal.some(j => Number(j.getFlag(MODID, "book")) === b);
 const npcsWaiting = () => game.actors.filter(a => a.getFlag(MODID, "npcId") && !a.getFlag(MODID, "built")).length;
@@ -83,10 +83,10 @@ export class SetupGuide extends ApplicationV2 {
     return `<h2>Music and NPCs</h2>
       <p><b>Music.</b> Two playlists hold fifteen original tracks and seven sound effects. Each map starts its own track when you activate it, and combat brings in battle music.</p>
       <p>${lists && lists >= allLists ? '<i class="fa-solid fa-circle-check"></i> The playlists are in the world.' : "The playlists aren't in the world yet."}
-        <button type="button" data-action="playlists" ${lists && lists >= allLists ? "disabled" : ""}>Add the playlists</button></p>
+        ${lists && lists >= allLists ? "" : '<button type="button" data-action="playlists">Add the playlists</button>'}</p>
       <p><b>NPCs.</b> Each book's characters are finalized through the SWSE character builder, so their classes, feats and talents are linked on the sheet. Do this after every import.</p>
-      <p>${waiting ? `${waiting} imported NPCs still need finalizing.` : '<i class="fa-solid fa-circle-check"></i> Every imported NPC is finalized.'}
-        <button type="button" data-action="finalize" ${waiting && !this.busy ? "" : "disabled"}>${this.busy ? "Finalizing…" : "Finalize NPCs now"}</button></p>`;
+      <p>${this.busy ? '<i class="fa-solid fa-spinner fa-spin"></i> Finalizing the NPCs. This can take a minute.' : waiting ? `${waiting} imported NPCs still need finalizing.
+        <button type="button" data-action="finalize">Finalize NPCs now</button>` : '<i class="fa-solid fa-circle-check"></i> Every imported NPC is finalized.'}</p>`;
   }
 
   _step3() {
@@ -97,14 +97,14 @@ export class SetupGuide extends ApplicationV2 {
     return `<h2>Your table</h2>
       <form class="ss-settings">
         <div class="form-group"><label>Background when no scene is shown</label>${sel("backdrop", BACKDROP_CHOICES)}</div>
-        <div class="form-group"><label>Your own background picture</label><input type="text" name="backdropImage" value="${escape(setting("backdropImage") ?? "")}" placeholder="path or URL of an image"></div>
+        <div class="form-group ss-own-picture" ${setting("backdrop") === "custom" ? "" : "hidden"}><label>Your own background picture</label><file-picker name="backdropImage" type="image" value="${escape(setting("backdropImage") ?? "")}"></file-picker></div>
         <div class="form-group"><label>Battle music on the module's maps</label>${box("battleMusic")}</div>
         <div class="form-group"><label>Check buttons on every DC in the journals</label>${box("dcButtons")}</div>
         <div class="form-group"><label>Players see the DC on check requests</label>${box("showDCs")}</div>
         <div class="form-group"><label>Read-aloud and Show to players buttons in journals</label>${box("gmTools")}</div>
       </form>
       <p><b>Player's Guide.</b> ${pg.length ? (shared ? '<i class="fa-solid fa-circle-check"></i> Your players can read it.' : "Your players can't open it yet.") : "Import it first (step 2)."}
-        <button type="button" data-action="sharePlayers" ${pg.length && !shared ? "" : "disabled"}>Let players read it</button></p>`;
+        ${pg.length && !shared ? '<button type="button" data-action="sharePlayers">Let players read it</button>' : ""}</p>`;
   }
 
   _step4() {
@@ -125,6 +125,7 @@ export class SetupGuide extends ApplicationV2 {
     this.element.querySelectorAll(".ss-settings [name]").forEach(input => input.addEventListener("change", async () => {
       const value = input.type === "checkbox" ? input.checked : input.value;
       await game.settings.set(MODID, input.name, value);
+      if (input.name === "backdrop") this.element.querySelector(".ss-own-picture").hidden = value !== "custom";
     }));
   }
 
@@ -138,10 +139,12 @@ export class SetupGuide extends ApplicationV2 {
     const adventure = await pack?.getDocument(target.dataset.id);
     if (!adventure) return;
     this.busy = true; this.render();
-    hooksState.guidedImport = true;
+    hooksState.guidedImport = true; hooksState.afterImport = null;
     try {
       if (typeof adventure.import === "function") await adventure.import();
       else adventure.sheet.render(true);
+      hooksState.guidedImport = false;
+      await hooksState.afterImport;   // the playlists and the NPCs
     } catch (err) {
       console.error(`${MODID} | import failed`, err);
       ui.notifications.error(`Could not import ${adventure.name}. See the console (F12).`);
