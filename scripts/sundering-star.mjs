@@ -90,7 +90,13 @@ async function buildNPCs({ force = false } = {}) {
       await actor.update({
         "system.forcePoints": Number(actor.getFlag(MODID, "forcePoints") || 0),
         "system.changes": actor.getFlag(MODID, "changes") || [],
+        "system.settings.isNPC": true, "prototypeToken.actorLink": false,
       });
+      // Tokens from before NPCs were marked may still share the actor's hit points.
+      for (const scene of game.scenes) {
+        const shared = scene.tokens.filter(t => t.actorId === actor.id && t.actorLink).map(t => ({ _id: t.id, actorLink: false }));
+        if (shared.length) await scene.updateEmbeddedDocuments("Token", shared);
+      }
       await actor.prepareData();
       delete actor._updateDependentTokens;
       await actor.setFlag(MODID, "built", true); // refreshes the tokens once, with everything in place

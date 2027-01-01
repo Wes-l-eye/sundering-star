@@ -1,5 +1,5 @@
-2027/01/01-00:54:32.717 3cfc Delete type=3 #1
-2027/01/01-00:54:32.730 46f4 Level-0 table #5: started
-2027/01/01-00:54:32.741 46f4 Level-0 table #5: 824365 bytes OK
-2027/01/01-00:54:32.742 46f4 Delete type=0 #3
-2027/01/01-00:54:32.743 46f4 Manual compaction at level-0 from '!adventures!GayvtNtsVd4Mee5M' @ 72057594037927935 : 1 .. '!adventures!wa2DNc0iN2RIvtXa' @ 0 : 0; will stop at (end)
+2027/01/01-08:35:54.292 6c18 Delete type=3 #1
+2027/01/01-08:35:54.304 5678 Level-0 table #5: started
+2027/01/01-08:35:54.314 5678 Level-0 table #5: 824549 bytes OK
+2027/01/01-08:35:54.316 5678 Delete type=0 #3
+2027/01/01-08:35:54.316 5678 Manual compaction at level-0 from '!adventures!GayvtNtsVd4Mee5M' @ 72057594037927935 : 1 .. '!adventures!wa2DNc0iN2RIvtXa' @ 0 : 0; will stop at (end)

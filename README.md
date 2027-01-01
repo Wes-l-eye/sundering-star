@@ -28,7 +28,9 @@ world still has the many small journals that versions before 1.7.0 made, import 
 
 Version 1.8.0 repainted all the battle maps, 1.8.1 repaired walls and doors on 19 of them, and 1.9.0 made the stairs,
 ladders and lifts work. Version 1.10.0 painted the furnishings, filled sparse rooms and added a map of Gorra's throne room;
-import Book 2 again to get that map and the stair to it. Maps you already imported show the new pictures by themselves, but keep their old walls and stairs
+import Book 2 again to get that map and the stair to it. In 1.10.1 every NPC token has hit points of its own
+and NPCs open on the SWSE system's short NPC sheet (SWSE 14.9.17 or later); for NPCs already in your world, run the
+**Sundering Star: Finalize NPCs (force rebuild)** macro. Maps you already imported show the new pictures by themselves, but keep their old walls and stairs
 until you import the book again. That overwrites changes you made to the imported content.
 
 ## Tools for the GM
