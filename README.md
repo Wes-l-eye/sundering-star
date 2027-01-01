@@ -27,7 +27,8 @@ Each book is one journal with all of its pages in order, in the folder **The Sun
 world still has the many small journals that versions before 1.7.0 made, import the books again; it offers to delete them.
 
 Version 1.8.0 repainted all the battle maps, 1.8.1 repaired walls and doors on 19 of them, and 1.9.0 made the stairs,
-ladders and lifts work. Maps you already imported show the new pictures by themselves, but keep their old walls and stairs
+ladders and lifts work. Version 1.10.0 painted the furnishings, filled sparse rooms and added a map of Gorra's throne room;
+import Book 2 again to get that map and the stair to it. Maps you already imported show the new pictures by themselves, but keep their old walls and stairs
 until you import the book again. That overwrites changes you made to the imported content.
 
 ## Tools for the GM
