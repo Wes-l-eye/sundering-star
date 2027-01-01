@@ -48,7 +48,7 @@ export class SetupGuide extends ApplicationV2 {
 
   _step0() {
     const sys = game.system, mod = game.modules.get(MODID);
-    const okSystem = sys.id === "swse";
+    const okSystem = sys.id === "sagaedition";
     const sysNote = okSystem
       ? (foundry.utils.isNewerVersion("14.3.1", sys.version) ? `<p class="ss-warn">Your Star Wars Saga Edition system is ${escape(sys.version)}. The module is built for 14.3.1 or later, so update the system first.</p>`
         : `<p class="ss-ok"><i class="fa-solid fa-circle-check"></i> Star Wars Saga Edition ${escape(sys.version)} is ready.</p>`)

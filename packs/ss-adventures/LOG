@@ -1,5 +1,15 @@
-2027/01/01-08:35:54.292 6c18 Delete type=3 #1
-2027/01/01-08:35:54.304 5678 Level-0 table #5: started
-2027/01/01-08:35:54.314 5678 Level-0 table #5: 824549 bytes OK
-2027/01/01-08:35:54.316 5678 Delete type=0 #3
-2027/01/01-08:35:54.316 5678 Manual compaction at level-0 from '!adventures!GayvtNtsVd4Mee5M' @ 72057594037927935 : 1 .. '!adventures!wa2DNc0iN2RIvtXa' @ 0 : 0; will stop at (end)
+2027/01/01-17:41:37.708 8590 Recovering log #7
+2027/01/01-17:41:37.715 8590 Delete type=0 #7
+2027/01/01-17:41:37.715 8590 Delete type=3 #6
+2027/01/01-17:41:38.227 7aec Level-0 table #11: started
+2027/01/01-17:41:38.243 7aec Level-0 table #11: 825935 bytes OK
+2027/01/01-17:41:38.246 7aec Delete type=0 #9
+2027/01/01-17:41:38.247 7aec Manual compaction at level-0 from '\x00' @ 72057594037927935 : 1 .. '\xef\xbf\xbf' @ 0 : 0; will stop at (end)
+2027/01/01-17:41:38.247 7aec Manual compaction at level-1 from '\x00' @ 72057594037927935 : 1 .. '\xef\xbf\xbf' @ 0 : 0; will stop at '!adventures!wa2DNc0iN2RIvtXa' @ 16 : 1
+2027/01/01-17:41:38.247 7aec Compacting 1@1 + 1@2 files
+2027/01/01-17:41:38.273 7aec Generated table #12@1: 8 keys, 825935 bytes
+2027/01/01-17:41:38.273 7aec Compacted 1@1 + 1@2 files => 825935 bytes
+2027/01/01-17:41:38.274 7aec compacted to: files[ 0 0 1 0 0 0 0 ]
+2027/01/01-17:41:38.275 7aec Delete type=2 #5
+2027/01/01-17:41:38.275 7aec Delete type=2 #11
+2027/01/01-17:41:38.275 7aec Manual compaction at level-1 from '!adventures!wa2DNc0iN2RIvtXa' @ 16 : 1 .. '\xef\xbf\xbf' @ 0 : 0; will stop at (end)

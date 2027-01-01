@@ -5,8 +5,8 @@ import { registerBackdrop, refreshBackdrop, BACKDROP_CHOICES } from "./backdrop.
 import { registerGMTools, readAloud, showToPlayers } from "./gm-tools.mjs";
 import { registerSetupGuide, openSetupGuide, hooksState } from "./setup-guide.mjs";
 const KEEP_TYPES = ["weapon", "armor", "equipment", "beastAttack"];
-const ENSURE_PACKS = { feat: "swse.feats", talent: "swse.talents", forcePower: "swse.force-powers",
-  forceSecret: "swse.force-secrets", forceTechnique: "swse.force-techniques" };
+const ENSURE_PACKS = { feat: "sagaedition.feats", talent: "sagaedition.talents", forcePower: "sagaedition.force-powers",
+  forceSecret: "sagaedition.force-secrets", forceTechnique: "sagaedition.force-techniques" };
 
 function splitPayload(name) {
   const m = /^(.*) \((.*)\)$/.exec(name || "");
