@@ -2,7 +2,7 @@
   "id": "sundering-star-ap",
   "title": "The Sundering Star: A Saga Edition Adventure Path",
   "description": "<p>A six-book Star Wars Saga Edition adventure path for levels 1 to 20, set in the Old Sith Wars (3,963 BBY). Journals, battle maps with walls and notes, NPC actors built on the SWSE system's compendiums, items and tables.</p><p>Unofficial fan work. Star Wars is property of Lucasfilm Ltd. and Disney.</p>",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "authors": [
     {
       "name": "Wes",
@@ -11,7 +11,7 @@
   ],
   "url": "https://github.com/Wes-l-eye/sundering-star",
   "manifest": "https://raw.githubusercontent.com/Wes-l-eye/sundering-star/main/module.json",
-  "download": "https://github.com/Wes-l-eye/sundering-star/archive/refs/tags/1.11.0.zip",
+  "download": "https://github.com/Wes-l-eye/sundering-star/archive/refs/tags/1.11.1.zip",
   "compatibility": {
     "minimum": "14",
     "verified": "14.371"
@@ -22,7 +22,7 @@
         "id": "sagaedition",
         "type": "system",
         "compatibility": {
-          "minimum": "14.10.0"
+          "minimum": "14.10.1"
         }
       }
     ]
